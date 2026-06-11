@@ -63,7 +63,7 @@ def folder_status(slug: str) -> dict:
         if d.get("status") == "Indexed":
             last_indexed = max(last_indexed or "", d.get("updated_at", ""))
         docs.append({
-            "doc_id": d["file_hash"],
+            "doc_id": d["doc_key"],
             "name": d.get("original_file"),
             "file_type": d.get("file_type"),
             "uploaded_at": d.get("first_seen"),
@@ -97,7 +97,7 @@ def delete_folder(slug: str) -> None:
         raise HTTPException(404, f"Unknown folder '{slug}'")
 
 
-@router.delete("/{slug}/documents/{doc_id}", status_code=204)
+@router.delete("/{slug}/documents/{doc_id:path}", status_code=204)
 def delete_document(slug: str, doc_id: str) -> None:
     entry = reg.get(doc_id)
     if not entry or entry.get("folder") != slug:

@@ -1,0 +1,56 @@
+name: meetingmind
+
+services:
+  frontend:
+    build: ./app/frontend
+    ports: ["3000:80"]
+    depends_on: [backend]
+
+  backend:
+    build: ./app/backend
+    ports: ["8000:8000"]
+    environment:
+      CHROMA_HOST: vectordb
+      CHROMA_PORT: "8000"
+    env_file: .env
+    volumes:
+      - raw-data:/data/raw-data
+      - processed:/data/processed
+      - config:/data/config
+      - logs:/data/logs
+      - model-cache:/data/.cache
+    depends_on: [vectordb]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  worker:
+    build: ./app/backend
+    command: python ingest.py watch
+    environment:
+      CHROMA_HOST: vectordb
+      CHROMA_PORT: "8000"
+    env_file: .env
+    volumes:
+      - raw-data:/data/raw-data
+      - processed:/data/processed
+      - config:/data/config
+      - logs:/data/logs
+      - model-cache:/data/.cache
+    depends_on: [backend, vectordb]
+
+  vectordb:
+    image: chromadb/chroma:latest
+    volumes:
+      - vector-store:/data
+
+volumes:
+  raw-data:
+  processed:
+  vector-store:
+  config:
+  logs:
+  model-cache:

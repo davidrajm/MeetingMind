@@ -20,31 +20,32 @@ def process_file(src_path: Path, folder_slug: str) -> dict:
         if src_path.is_relative_to(paths.RAW_DATA_DIR) else src_path.name
 
     file_hash = sha256_file(src_path)
-    existing = reg.get(file_hash)
+    key = reg.doc_key(folder_slug, file_hash)
+    existing = reg.get(key)
     if existing and existing.get("status") == "Indexed":
         log_event(log, "skip_already_indexed", file=src_path.name)
-        return {"file_hash": file_hash, **existing, "skipped": True}
+        return {"doc_key": key, **existing, "skipped": True}
 
     # same path previously processed under a different hash → file changed
     prev = reg.get_by_source(rel)
-    if prev and prev[0] != file_hash:
-        old_hash, old_entry = prev
+    if prev and prev[0] != key:
+        old_key, old_entry = prev
         log_event(log, "file_updated_reprocessing", file=src_path.name,
-                  old_hash=old_hash[:12], new_hash=file_hash[:12])
+                  old=old_key[:30], new=key[:30])
         try:
             from services.indexing import delete_document_vectors
-            delete_document_vectors(old_hash)
+            delete_document_vectors(old_entry.get("file_hash", ""), folder_slug)
         except Exception as exc:
             log_event(log, "stale_vector_cleanup_failed", error=str(exc))
-        reg.retire(old_hash)
+        reg.retire(old_key)
 
-    entry = reg.upsert(file_hash, source=rel, folder=folder_slug,
+    entry = reg.upsert(key, file_hash=file_hash, source=rel, folder=folder_slug,
                        original_file=src_path.name,
                        file_type=src_path.suffix.lstrip(".").lower(),
                        status="Processing", error=None)
     try:
         conv = convert_file(src_path, folder_slug)
-        reg.upsert(file_hash, md_path=str(conv.md_path),
+        reg.upsert(key, md_path=str(conv.md_path),
                    page_count=conv.page_count, slide_count=conv.slide_count,
                    warnings=conv.warnings, needs_ocr=conv.needs_ocr)
 
@@ -54,13 +55,13 @@ def process_file(src_path: Path, folder_slug: str) -> dict:
         from services.indexing import index_document
         index_document(conv.md_path, folder_slug)
 
-        reg.set_status(file_hash, "Indexed")
+        reg.set_status(key, "Indexed")
         log_event(log, "pipeline_complete", file=src_path.name,
                   folder=folder_slug)
     except Exception as exc:
-        reg.set_status(file_hash, "Error", error=str(exc))
+        reg.set_status(key, "Error", error=str(exc))
         log_event(log, "pipeline_failed", file=src_path.name, error=str(exc))
-    return {"file_hash": file_hash, **(reg.get(file_hash) or {})}
+    return {"doc_key": key, **(reg.get(key) or {})}
 
 
 def run_batch() -> dict:

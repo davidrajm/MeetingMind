@@ -111,8 +111,11 @@ def index_document(md_path: Path, folder_slug: str) -> int:
     return len(chunks)
 
 
-def delete_document_vectors(doc_hash: str) -> None:
-    _collection(check_model=False).delete(where={"original_doc_hash": doc_hash})
+def delete_document_vectors(doc_hash: str, folder_slug: Optional[str] = None) -> None:
+    where = {"original_doc_hash": doc_hash}
+    if folder_slug:
+        where = {"$and": [where, {"knowledge_folder": folder_slug}]}
+    _collection(check_model=False).delete(where=where)
 
 
 def delete_folder_vectors(folder_slug: str) -> None:

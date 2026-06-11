@@ -86,7 +86,7 @@ def delete_folder(slug: str) -> None:
 
     from services import registry as reg
     for doc in reg.documents_in_folder(slug):
-        reg.remove_document(doc["file_hash"])
+        reg.remove_document(doc["doc_key"])
     try:
         from services.indexing import delete_folder_vectors
         delete_folder_vectors(slug)
