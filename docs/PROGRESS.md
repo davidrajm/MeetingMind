@@ -17,7 +17,7 @@
 
 | Story | Title | Status |
 |-------|-------|--------|
-| 1.1 | Project scaffold, config schema & logging | todo |
+| 1.1 | Project scaffold, config schema & logging | done |
 | 2.1 | Encrypted credential store + env fallback | todo |
 | 2.2 | Settings service & API endpoints | todo |
 | 3.1 | MarkItDown conversion + front-matter enrichment | todo |
