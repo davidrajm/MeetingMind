@@ -52,6 +52,7 @@
 | Date | Note |
 |------|------|
 | 2026-06-11 | Plan created (epics 1–10, stories above). Implementation started. |
+| 2026-06-11 | Stories 1.1–8.5, 10.1, 10.2 done. Smoke test green (warm query 0.1s, multi-doc citations verified). Registry re-keyed `folder:hash` (per-folder dedupe fix). Docker images building; 9.1–9.3 verification = `docker compose up -d`, run `python scripts/smoke_test.py`, check :3000. Dev servers: uvicorn :8000, vite :5173. |
 
 ## Environment notes
 
