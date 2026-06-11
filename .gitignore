@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Node
+node_modules/
+app/frontend/dist/
+
+# Data & runtime artifacts (Docker volumes; local dev dirs here)
+raw-data/
+processed/
+vector-store/
+logs/
+config/.secrets.enc
+config/folders.json
+
+# Secrets / env
+.env
+
+# ML model caches
+.cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

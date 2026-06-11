@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx wp-scripts lint-js *)",
+      "Bash(npx wp-scripts lint-js)",
+      "Bash(npx wp-scripts test-unit-js *)",
+      "Bash(npx wp-scripts test-unit-js)",
+      "Bash(npm run lint)",
+      "Bash(npm run lint:js)",
+      "mcp__Claude_Preview__preview_list"
+    ]
+  }
+}
