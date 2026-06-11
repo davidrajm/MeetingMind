@@ -17,16 +17,21 @@ class LLMError(RuntimeError):
 
 
 class LLMProvider(Protocol):
-    def complete(self, system: str, user: str, max_tokens: int = 2048) -> str: ...
+    def complete(self, system: str, user: str,
+                 max_tokens: int | None = None) -> str: ...
 
 
 class AnthropicProvider:
-    def __init__(self, model: str, base_url: str, temperature: float):
+    def __init__(self, model: str, base_url: str, temperature: float,
+                 default_max_tokens: int = 2048):
         self.model = model
         self.base_url = (base_url or "https://api.anthropic.com").rstrip("/")
         self.temperature = temperature
+        self.default_max_tokens = default_max_tokens
 
-    def complete(self, system: str, user: str, max_tokens: int = 2048) -> str:
+    def complete(self, system: str, user: str,
+                 max_tokens: int | None = None) -> str:
+        max_tokens = max_tokens or self.default_max_tokens
         key = cs.get_secret(cs.LLM_API_KEY)
         if not key:
             raise LLMError("LLM API key not configured — add it in Settings → LLM")
@@ -48,10 +53,12 @@ class AnthropicProvider:
 class OpenAICompatibleProvider:
     """openai, azure-openai (with base_url), ollama, custom."""
 
-    def __init__(self, provider: str, model: str, base_url: str, temperature: float):
+    def __init__(self, provider: str, model: str, base_url: str,
+                 temperature: float, default_max_tokens: int = 2048):
         self.provider = provider
         self.model = model
         self.temperature = temperature
+        self.default_max_tokens = default_max_tokens
         self.base_url = (base_url or {
             "openai": "https://api.openai.com/v1",
             "kimi": "https://api.moonshot.ai/v1",
@@ -61,7 +68,9 @@ class OpenAICompatibleProvider:
         if not self.base_url:
             raise LLMError(f"No base_url configured for LLM provider '{provider}'")
 
-    def complete(self, system: str, user: str, max_tokens: int = 2048) -> str:
+    def complete(self, system: str, user: str,
+                 max_tokens: int | None = None) -> str:
+        max_tokens = max_tokens or self.default_max_tokens
         headers = {}
         key = cs.get_secret(cs.LLM_API_KEY)
         if key:
@@ -82,7 +91,10 @@ class OpenAICompatibleProvider:
         except httpx.HTTPError as exc:
             raise LLMError(f"LLM API call failed: {exc}") from exc
         choice = resp.json()["choices"][0]
-        content = (choice["message"].get("content") or "").strip()
+        content = (choice["message"].get("content") or "")
+        # some thinking models inline their chain-of-thought as <think> blocks
+        content = re.sub(r"<think>.*?(?:</think>|\Z)", "", content,
+                         flags=re.S).strip()
         if not content:
             # thinking models put chain-of-thought in reasoning_content; if the
             # token budget ran out before the final answer, content is empty.
@@ -99,11 +111,12 @@ def get_llm() -> Optional[LLMProvider]:
     if cfg.provider in ("none", ""):
         return None
     if cfg.provider == "anthropic":
-        return AnthropicProvider(cfg.model, cfg.base_url, cfg.temperature)
+        return AnthropicProvider(cfg.model, cfg.base_url, cfg.temperature,
+                                 cfg.max_tokens)
     if cfg.provider in ("openai", "azure-openai", "kimi", "kimchi", "ollama",
                         "custom"):
         return OpenAICompatibleProvider(cfg.provider, cfg.model, cfg.base_url,
-                                        cfg.temperature)
+                                        cfg.temperature, cfg.max_tokens)
     raise LLMError(f"Unknown LLM provider '{cfg.provider}'")
 
 
