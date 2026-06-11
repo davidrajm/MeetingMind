@@ -10,10 +10,10 @@ retrieval:
   similarity_threshold: 0.0
   use_reranker: true
 llm:
-  provider: kimi
+  provider: kimchi
   model: kimi-k2.6
   base_url: ''
-  max_tokens: 2048
+  max_tokens: 8192
   temperature: 0.2
 embedding:
   provider: sentence-transformers

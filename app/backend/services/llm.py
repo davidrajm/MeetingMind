@@ -55,6 +55,7 @@ class OpenAICompatibleProvider:
         self.base_url = (base_url or {
             "openai": "https://api.openai.com/v1",
             "kimi": "https://api.moonshot.ai/v1",
+            "kimchi": "https://llm.kimchi.dev/openai/v1",
             "ollama": "http://localhost:11434/v1",
         }.get(provider, "")).rstrip("/")
         if not self.base_url:
@@ -80,7 +81,17 @@ class OpenAICompatibleProvider:
             resp.raise_for_status()
         except httpx.HTTPError as exc:
             raise LLMError(f"LLM API call failed: {exc}") from exc
-        return resp.json()["choices"][0]["message"]["content"]
+        choice = resp.json()["choices"][0]
+        content = (choice["message"].get("content") or "").strip()
+        if not content:
+            # thinking models put chain-of-thought in reasoning_content; if the
+            # token budget ran out before the final answer, content is empty.
+            # Never surface reasoning as the answer.
+            raise LLMError(
+                "Model returned no final content "
+                f"(finish_reason={choice.get('finish_reason')}). For thinking "
+                "models, raise 'Max tokens' in Settings → LLM.")
+        return content
 
 
 def get_llm() -> Optional[LLMProvider]:
@@ -89,7 +100,8 @@ def get_llm() -> Optional[LLMProvider]:
         return None
     if cfg.provider == "anthropic":
         return AnthropicProvider(cfg.model, cfg.base_url, cfg.temperature)
-    if cfg.provider in ("openai", "azure-openai", "kimi", "ollama", "custom"):
+    if cfg.provider in ("openai", "azure-openai", "kimi", "kimchi", "ollama",
+                        "custom"):
         return OpenAICompatibleProvider(cfg.provider, cfg.model, cfg.base_url,
                                         cfg.temperature)
     raise LLMError(f"Unknown LLM provider '{cfg.provider}'")

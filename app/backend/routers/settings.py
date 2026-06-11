@@ -81,8 +81,10 @@ def test_connection(body: TestConnectionRequest) -> dict:
             llm = get_llm()
             if llm is None:
                 return {"ok": False, "detail": "LLM provider is set to 'none'"}
-            reply = llm.complete("Reply with the single word: ok", "ping", max_tokens=8)
-            detail = f"replied: {reply.strip()[:40]}"
+            # generous budget: thinking models burn tokens on reasoning first
+            reply = llm.complete("Reply with the single word: ok", "ping",
+                                 max_tokens=256)
+            detail = f"replied: {reply.strip()[:40] or '(empty response)'}"
         elif body.provider_group == "embedding":
             from services.embeddings import get_embedder
             vec = get_embedder().embed_query("connection test")

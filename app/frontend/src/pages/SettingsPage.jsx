@@ -5,7 +5,7 @@ import { useToast } from "../Toast";
 const TABS = ["LLM", "Embeddings", "Re-ranker", "OCR", "Search", "Themes"];
 
 const PROVIDERS = {
-  llm: ["none", "anthropic", "openai", "azure-openai", "kimi", "ollama", "custom"],
+  llm: ["none", "anthropic", "openai", "azure-openai", "kimi", "kimchi", "ollama", "custom"],
   embedding: ["sentence-transformers", "openai", "cohere", "custom"],
   reranker: ["local", "cohere", "custom", "none"],
   ocr: ["none", "azure-cognitive", "google-vision", "custom"],
