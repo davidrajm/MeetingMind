@@ -78,11 +78,14 @@ def index_document(md_path: Path, folder_slug: str) -> int:
         return 0
 
     themes = post.metadata.get("themes") or []
+    meeting_date = str(post.metadata.get("meeting_date") or "")
     base_meta = {
         "source_file": post.metadata.get("original_file") or md_path.name,
         "source_md": str(md_path),
         "knowledge_folder": folder_slug,
-        "meeting_date": post.metadata.get("meeting_date") or "",
+        "meeting_date": meeting_date,
+        # numeric copy: Chroma $gte/$lte only support numbers
+        "meeting_date_int": int(meeting_date.replace("-", "") or 0),
         "meeting_title": post.metadata.get("meeting_title") or "",
         "original_doc_hash": doc_hash,
         "file_type": post.metadata.get("file_type") or "",
