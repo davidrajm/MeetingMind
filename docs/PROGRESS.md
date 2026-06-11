@@ -21,7 +21,7 @@
 | 2.1 | Encrypted credential store + env fallback | done |
 | 2.2 | Settings service & API endpoints | todo |
 | 3.1 | MarkItDown conversion + front-matter enrichment | done |
-| 3.2 | Hash registry & batch ingestion CLI | todo |
+| 3.2 | Hash registry & batch ingestion CLI | done |
 | 3.3 | File-watcher daemon | todo |
 | 4.1 | Heuristic metadata extraction | done |
 | 4.2 | Theme detection from taxonomy | done |
@@ -32,8 +32,8 @@
 | 5.4 | Two-stage retrieval with cross-encoder re-ranking | done |
 | 5.5 | LLM provider abstraction + answer composer | done |
 | 6.1 | Folders API (CRUD, status, document delete) | done |
-| 6.2 | Upload API + processing pipeline trigger | todo |
-| 6.3 | Query API + health endpoint | todo |
+| 6.2 | Upload API + processing pipeline trigger | done |
+| 6.3 | Query API + health endpoint | done |
 | 7.1 | Findings report builder service | todo |
 | 7.2 | Report API + Markdown/PDF export | todo |
 | 8.1 | Frontend app shell (Vite + React + Tailwind) | done |

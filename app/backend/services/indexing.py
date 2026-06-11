@@ -62,7 +62,9 @@ def index_document(md_path: Path, folder_slug: str) -> int:
     doc_hash = post.metadata.get("file_hash", "")
     coll = _collection()
 
-    existing = coll.get(where={"original_doc_hash": doc_hash}, limit=1)
+    existing = coll.get(where={"$and": [{"original_doc_hash": doc_hash},
+                                        {"knowledge_folder": folder_slug}]},
+                        limit=1)
     if existing["ids"]:
         log_event(log, "index_skip_unchanged", file=md_path.name,
                   hash=doc_hash[:12])
@@ -94,7 +96,7 @@ def index_document(md_path: Path, folder_slug: str) -> int:
     embedder = get_embedder()
     vectors = embedder.embed_documents([c.text for c in chunks])
     coll.upsert(
-        ids=[f"{doc_hash}:{c.chunk_index}" for c in chunks],
+        ids=[f"{folder_slug}:{doc_hash}:{c.chunk_index}" for c in chunks],
         embeddings=vectors,
         documents=[c.text for c in chunks],
         metadatas=[{**base_meta,
