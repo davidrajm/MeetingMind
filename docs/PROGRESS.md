@@ -23,8 +23,8 @@
 | 3.1 | MarkItDown conversion + front-matter enrichment | done |
 | 3.2 | Hash registry & batch ingestion CLI | todo |
 | 3.3 | File-watcher daemon | todo |
-| 4.1 | Heuristic metadata extraction | todo |
-| 4.2 | Theme detection from taxonomy | todo |
+| 4.1 | Heuristic metadata extraction | done |
+| 4.2 | Theme detection from taxonomy | done |
 | 4.3 | Sidecar JSON writer + LLM fallback hook | todo |
 | 5.1 | Heading-aware chunker | todo |
 | 5.2 | Embedding provider abstraction | todo |

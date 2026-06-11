@@ -106,7 +106,8 @@ def save_settings(updates: Dict[str, Any]) -> Settings:
 
     def merge(dst: Dict[str, Any], src: Dict[str, Any]) -> Dict[str, Any]:
         for k, v in src.items():
-            if isinstance(v, dict) and isinstance(dst.get(k), dict):
+            # taxonomy is replaced atomically so themes/keywords can be removed
+            if isinstance(v, dict) and isinstance(dst.get(k), dict) and k != "taxonomy":
                 merge(dst[k], v)
             else:
                 dst[k] = v
