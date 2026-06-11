@@ -20,7 +20,7 @@
 | 1.1 | Project scaffold, config schema & logging | done |
 | 2.1 | Encrypted credential store + env fallback | done |
 | 2.2 | Settings service & API endpoints | todo |
-| 3.1 | MarkItDown conversion + front-matter enrichment | todo |
+| 3.1 | MarkItDown conversion + front-matter enrichment | done |
 | 3.2 | Hash registry & batch ingestion CLI | todo |
 | 3.3 | File-watcher daemon | todo |
 | 4.1 | Heuristic metadata extraction | todo |
