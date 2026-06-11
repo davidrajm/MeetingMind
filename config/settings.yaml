@@ -10,8 +10,8 @@ retrieval:
   similarity_threshold: 0.0
   use_reranker: true
 llm:
-  provider: none
-  model: claude-sonnet-4-6
+  provider: kimi
+  model: kimi-k2.6
   base_url: ''
   max_tokens: 2048
   temperature: 0.2

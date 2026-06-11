@@ -54,6 +54,7 @@ class OpenAICompatibleProvider:
         self.temperature = temperature
         self.base_url = (base_url or {
             "openai": "https://api.openai.com/v1",
+            "kimi": "https://api.moonshot.ai/v1",
             "ollama": "http://localhost:11434/v1",
         }.get(provider, "")).rstrip("/")
         if not self.base_url:
@@ -88,7 +89,7 @@ def get_llm() -> Optional[LLMProvider]:
         return None
     if cfg.provider == "anthropic":
         return AnthropicProvider(cfg.model, cfg.base_url, cfg.temperature)
-    if cfg.provider in ("openai", "azure-openai", "ollama", "custom"):
+    if cfg.provider in ("openai", "azure-openai", "kimi", "ollama", "custom"):
         return OpenAICompatibleProvider(cfg.provider, cfg.model, cfg.base_url,
                                         cfg.temperature)
     raise LLMError(f"Unknown LLM provider '{cfg.provider}'")
