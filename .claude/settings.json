@@ -7,6 +7,11 @@
       "Bash(npx wp-scripts test-unit-js)",
       "Bash(npm run lint)",
       "Bash(npm run lint:js)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(curl -s localhost:8000*)",
+      "Bash(curl -s -m * localhost:8000*)",
+      "Bash(curl -s -i localhost:8000*)",
       "mcp__Claude_Preview__preview_list"
     ]
   }

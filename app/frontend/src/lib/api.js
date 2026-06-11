@@ -43,6 +43,38 @@ export const api = {
   query: (payload) =>
     request("/api/query", { method: "POST", body: JSON.stringify(payload) }),
 
+  // SSE stream of pipeline activity; calls onEvent({type, ...}) per event.
+  queryStream: async (payload, onEvent) => {
+    const res = await fetch("/api/query/stream", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      let detail = res.statusText;
+      try {
+        detail = (await res.json()).detail || detail;
+      } catch { /* not json */ }
+      const err = new Error(typeof detail === "string" ? detail : detail.message);
+      err.status = res.status;
+      throw err;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const parts = buf.split("\n\n");
+      buf = parts.pop();
+      for (const part of parts) {
+        const line = part.trim();
+        if (line.startsWith("data: ")) onEvent(JSON.parse(line.slice(6)));
+      }
+    }
+  },
+
   generateReport: (payload) =>
     request("/api/report", { method: "POST", body: JSON.stringify(payload) }),
   listReports: () => request("/api/reports"),

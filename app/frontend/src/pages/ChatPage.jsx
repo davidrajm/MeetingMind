@@ -129,6 +129,48 @@ export default function ChatPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  const describeEvent = (ev) => {
+    switch (ev.type) {
+      case "start": {
+        const lines = [
+          ev.mode === "llm"
+            ? `Model: ${ev.llm_provider} · ${ev.llm_model}`
+            : "Model: none — extractive mode (passages only)",
+          `Embeddings: ${ev.embedding_model}`,
+        ];
+        if (ev.reranker) lines.push(`Re-ranker: ${ev.reranker}`);
+        lines.push(`Scope: ${ev.folders.length} folder(s)`);
+        return lines;
+      }
+      case "embedding":
+        return ["Embedding your question…"];
+      case "dense_search":
+        return [`Dense search over ${ev.index_chunks} chunks for top ${ev.candidates_requested} candidates…`];
+      case "dense_results": {
+        const files = [...new Set(ev.items.map((i) => i.source_file))];
+        return [
+          `Found ${ev.items.length} candidate passages in ${files.length} document(s):`,
+          ...files.slice(0, 6).map((f) => `  · ${f}`),
+          ...(files.length > 6 ? [`  · …and ${files.length - 6} more`] : []),
+        ];
+      }
+      case "rerank":
+        return [`Re-ranking ${ev.candidates} candidates (cross-encoder: ${ev.model})…`];
+      case "selected":
+        return [
+          `Top ${ev.items.length} passages after re-ranking:`,
+          ...ev.items.map((i, idx) =>
+            `  ${idx + 1}. ${i.source_file}${i.meeting_date ? ` (${i.meeting_date})` : ""} — score ${i.score}`),
+        ];
+      case "synthesis":
+        return [`Synthesising answer from ${ev.passages} passages with ${ev.model}…`];
+      case "empty_index":
+        return ["Index is empty for this scope."];
+      default:
+        return [];
+    }
+  };
+
   const send = async (e) => {
     e.preventDefault();
     if (!input.trim()) return;
@@ -137,27 +179,56 @@ export default function ChatPage() {
       return;
     }
     const question = input.trim();
-    setMessages((m) => [...m, { role: "user", text: question }]);
+    setMessages((m) => [...m, { role: "user", text: question },
+                        { role: "assistant", pending: true, activity: [], text: "" }]);
     setInput("");
     setBusy(true);
+
+    const patchLast = (patch) =>
+      setMessages((m) => {
+        const out = [...m];
+        out[out.length - 1] = { ...out[out.length - 1], ...patch };
+        return out;
+      });
+    const appendActivity = (lines) =>
+      setMessages((m) => {
+        const out = [...m];
+        const last = out[out.length - 1];
+        out[out.length - 1] = { ...last, activity: [...last.activity, ...lines] };
+        return out;
+      });
+
     try {
       const filters = {};
       if (dateFrom) filters.date_from = dateFrom;
       if (dateTo) filters.date_to = dateTo;
       if (themeFilter) filters.themes = [themeFilter];
-      const res = await api.query({
-        question,
-        folder_slugs: selected,
-        ...(Object.keys(filters).length ? { filters } : {}),
-      });
-      setMessages((m) => [...m, { role: "assistant", text: res.answer,
-                                  sources: res.sources, warnings: res.warnings }]);
-      setActiveSources(res.sources);
+      await api.queryStream(
+        {
+          question,
+          folder_slugs: selected,
+          ...(Object.keys(filters).length ? { filters } : {}),
+        },
+        (ev) => {
+          if (ev.type === "final") {
+            patchLast({ pending: false, text: ev.answer, sources: ev.sources,
+                        warnings: ev.warnings, latency_ms: ev.latency_ms });
+            setActiveSources(ev.sources);
+          } else if (ev.type === "error") {
+            const note = ev.rebuild_required
+              ? "Index rebuild required (embedding model changed). Go to Settings."
+              : ev.detail;
+            patchLast({ pending: false, text: `⚠️ ${note}`, sources: [] });
+          } else {
+            appendActivity(describeEvent(ev));
+          }
+        },
+      );
     } catch (err) {
-      const note = err.status === 409
-        ? "Index rebuild required (embedding model changed). Go to Settings."
-        : err.message;
-      setMessages((m) => [...m, { role: "assistant", text: `⚠️ ${note}`, sources: [] }]);
+      patchLast({ pending: false, sources: [],
+                  text: `⚠️ ${err.status === 409
+                    ? "Index rebuild required (embedding model changed). Go to Settings."
+                    : err.message}` });
     } finally {
       setBusy(false);
     }
@@ -233,8 +304,28 @@ export default function ChatPage() {
                   m.role === "user" ? "bg-indigo-600 text-white" : "bg-white shadow-sm"
                 }`}
               >
+                {m.role === "assistant" && m.pending && (
+                  <div className="font-mono text-[11px] leading-relaxed text-slate-500">
+                    {m.activity.map((line, j) => (
+                      <div key={j} className={j === m.activity.length - 1 ? "text-indigo-600" : ""}>
+                        {line}
+                      </div>
+                    ))}
+                    <div className="mt-1 animate-pulse text-indigo-500">▋</div>
+                  </div>
+                )}
+                {m.role === "assistant" && !m.pending && m.activity?.length > 0 && (
+                  <details className="mb-2 text-[11px] text-slate-400">
+                    <summary className="cursor-pointer select-none hover:text-slate-600">
+                      Activity ({m.latency_ms ? `${(m.latency_ms / 1000).toFixed(1)}s` : "details"})
+                    </summary>
+                    <div className="mt-1 border-l-2 border-slate-200 pl-2 font-mono leading-relaxed">
+                      {m.activity.map((line, j) => <div key={j}>{line}</div>)}
+                    </div>
+                  </details>
+                )}
                 {m.role === "assistant"
-                  ? <AnswerText text={m.text} onCite={jumpToCite} />
+                  ? (!m.pending && <AnswerText text={m.text} onCite={jumpToCite} />)
                   : <div className="text-sm">{m.text}</div>}
                 {m.warnings?.length > 0 && (
                   <div className="mt-2 text-xs text-amber-600">{m.warnings.join(" · ")}</div>
@@ -242,7 +333,6 @@ export default function ChatPage() {
               </div>
             </div>
           ))}
-          {busy && <div className="text-sm text-slate-400">Searching {selected.length} folder(s)…</div>}
           <div ref={bottomRef} />
         </div>
 
