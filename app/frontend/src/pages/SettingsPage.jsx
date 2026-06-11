@@ -73,7 +73,7 @@ function TestButton({ group }) {
   );
 }
 
-function ProviderTab({ group, cfg, setCfg, secrets, setSecret, extra }) {
+function ProviderTab({ group, cfg, setCfg, secrets, setSecret, extra, modelCatalog }) {
   return (
     <div className="max-w-lg space-y-4">
       <Field label="Provider">
@@ -85,7 +85,20 @@ function ProviderTab({ group, cfg, setCfg, secrets, setSecret, extra }) {
       </Field>
       {"model" in cfg && (
         <Field label="Model">
-          <input value={cfg.model} onChange={(e) => setCfg({ ...cfg, model: e.target.value })} className={inputCls} />
+          <input value={cfg.model} onChange={(e) => setCfg({ ...cfg, model: e.target.value })}
+                 className={inputCls} list={modelCatalog?.length ? `${group}-models` : undefined} />
+          {modelCatalog?.length > 0 && (
+            <>
+              <datalist id={`${group}-models`}>
+                {modelCatalog.map((m) => <option key={m} value={m} />)}
+              </datalist>
+              <p className={`mt-1 text-xs ${modelCatalog.includes(cfg.model) ? "text-slate-400" : "text-red-500"}`}>
+                {modelCatalog.includes(cfg.model)
+                  ? `✓ available on this provider (${modelCatalog.length} models)`
+                  : `⚠ "${cfg.model}" not in this provider's catalog: ${modelCatalog.join(", ")}`}
+              </p>
+            </>
+          )}
         </Field>
       )}
       {"base_url" in cfg && (
@@ -157,9 +170,12 @@ export default function SettingsPage() {
   const [pendingSecrets, setPendingSecrets] = useState({});
   const [saving, setSaving] = useState(false);
   const [rebuilding, setRebuilding] = useState(false);
+  const [llmModels, setLlmModels] = useState([]);
 
   useEffect(() => {
     api.getSettings().then(setS).catch((e) => toast(e.message));
+    fetch("/api/settings/llm-models").then((r) => r.json())
+      .then((d) => setLlmModels(d.models || [])).catch(() => {});
   }, [toast]);
 
   if (!s) return <div className="p-8 text-slate-400">Loading…</div>;
@@ -216,7 +232,7 @@ export default function SettingsPage() {
 
       {tab === "LLM" && (
         <ProviderTab group="llm" cfg={s.llm} setCfg={(v) => setS({ ...s, llm: v })}
-          secrets={s.secrets} setSecret={setSecret("llm")}
+          secrets={s.secrets} setSecret={setSecret("llm")} modelCatalog={llmModels}
           extra={
             <div className="grid grid-cols-2 gap-4">
               <Field label="Max tokens">

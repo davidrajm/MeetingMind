@@ -65,6 +65,31 @@ def update_settings(body: SettingsUpdate) -> dict:
     return {**get_settings_view(), "requires_reindex": requires_reindex}
 
 
+@router.get("/llm-models")
+def list_llm_models() -> dict:
+    """Model catalog from the configured LLM provider's /models endpoint
+    (OpenAI-compatible providers only)."""
+    from services.llm import OpenAICompatibleProvider, get_llm
+    try:
+        llm = get_llm()
+    except Exception as exc:
+        return {"models": [], "detail": str(exc)}
+    if not isinstance(llm, OpenAICompatibleProvider):
+        return {"models": [], "detail": "Catalog only available for "
+                                        "OpenAI-compatible providers"}
+    import httpx
+    headers = {}
+    key = cs.get_secret(cs.LLM_API_KEY)
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    try:
+        r = httpx.get(f"{llm.base_url}/models", headers=headers, timeout=20)
+        r.raise_for_status()
+        return {"models": sorted(m.get("id", "") for m in r.json().get("data", []))}
+    except Exception as exc:
+        return {"models": [], "detail": str(exc)}
+
+
 @router.post("/rebuild-index")
 def rebuild(background: BackgroundTasks) -> dict:
     from services.indexing import rebuild_index
