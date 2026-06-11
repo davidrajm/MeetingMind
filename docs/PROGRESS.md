@@ -25,7 +25,7 @@
 | 3.3 | File-watcher daemon | todo |
 | 4.1 | Heuristic metadata extraction | done |
 | 4.2 | Theme detection from taxonomy | done |
-| 4.3 | Sidecar JSON writer + LLM fallback hook | todo |
+| 4.3 | Sidecar JSON writer + LLM fallback hook | done |
 | 5.1 | Heading-aware chunker | todo |
 | 5.2 | Embedding provider abstraction | todo |
 | 5.3 | ChromaDB index service (upsert/delete/rebuild) | todo |

@@ -2,7 +2,7 @@
 id: "4.3"
 epic: epic-04
 title: Sidecar JSON writer + LLM fallback hook
-status: todo
+status: done
 depends: ["4.1", "4.2"]
 ---
 
@@ -13,12 +13,12 @@ front-matter; when heuristics fail on unstructured docs and an LLM is configured
 to LLM extraction.
 
 ## Acceptance criteria
-- [ ] Sidecar written to `processed/metadata/<slug>/<doc>.json`, schema-versioned, including original_doc {filename, sha256}, file_type, page/slide counts.
-- [ ] `.md` front-matter updated with meeting_date, meeting_title, themes (so chunker reads one file).
-- [ ] Fallback trigger: meeting_date confidence low AND agenda_items empty → if LLM provider configured, call `llm.extract_metadata(md_text)` (structured JSON prompt); else keep heuristics + `extraction_method: heuristic-low-confidence`.
-- [ ] Pipeline records `extraction_method: heuristic | llm | heuristic-low-confidence`.
+- [x] Sidecar written to `processed/metadata/<slug>/<doc>.json`, schema-versioned, including original_doc {filename, sha256}, file_type, page/slide counts.
+- [x] `.md` front-matter updated with meeting_date, meeting_title, themes (so chunker reads one file).
+- [x] Fallback trigger: meeting_date confidence low AND agenda_items empty → if LLM provider configured, call `llm.extract_metadata(md_text)` (structured JSON prompt); else keep heuristics + `extraction_method: heuristic-low-confidence`.
+- [x] Pipeline records `extraction_method: heuristic | llm | heuristic-low-confidence`.
 
 ## Tasks
-- [ ] Sidecar writer + front-matter enrichment
-- [ ] LLM extraction prompt + JSON parsing (provider abstraction from 5.5; stub interface until then)
-- [ ] Test: sidecar correctness; fallback path with mock LLM
+- [x] Sidecar writer + front-matter enrichment
+- [x] LLM extraction prompt + JSON parsing (provider abstraction from 5.5; stub interface until then)
+- [x] Test: sidecar correctness; fallback path with mock LLM
