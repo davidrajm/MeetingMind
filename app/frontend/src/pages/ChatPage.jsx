@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { useToast } from "../Toast";
+import { useChat } from "../ChatStore";
 
 const FILE_ICON = { docx: "📝", pdf: "📕", pptx: "📊" };
 
@@ -107,17 +108,14 @@ function CitationCard({ s, highlighted, innerRef }) {
 
 export default function ChatPage() {
   const toast = useToast();
+  const { messages, setMessages, selected, setSelected,
+          activeSources, setActiveSources, input, setInput,
+          dateFrom, setDateFrom, dateTo, setDateTo,
+          themeFilter, setThemeFilter, clearChat } = useChat();
   const [folders, setFolders] = useState([]);
-  const [selected, setSelected] = useState([]);
-  const [messages, setMessages] = useState([]); // {role, text, sources?, warnings?}
-  const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [activeSources, setActiveSources] = useState([]);
   const [highlight, setHighlight] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
-  const [themeFilter, setThemeFilter] = useState("");
   const bottomRef = useRef();
   const citeRefs = useRef({});
 
@@ -266,9 +264,17 @@ export default function ChatPage() {
           </button>
           <div className="flex-1" />
           {messages.length > 0 && (
-            <button onClick={exportChat} className="text-sm text-indigo-600 hover:underline">
-              Export chat
-            </button>
+            <>
+              <button onClick={exportChat} className="text-sm text-indigo-600 hover:underline">
+                Export chat
+              </button>
+              <button
+                onClick={() => { if (confirm("Clear the conversation?")) clearChat(); }}
+                className="text-sm text-slate-400 hover:text-red-500 hover:underline"
+              >
+                Clear
+              </button>
+            </>
           )}
         </div>
         {showFilters && (

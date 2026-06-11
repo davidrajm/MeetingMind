@@ -1,5 +1,6 @@
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { ToastProvider } from "./Toast";
+import { ChatProvider } from "./ChatStore";
 import FoldersPage from "./pages/FoldersPage";
 import ChatPage from "./pages/ChatPage";
 import ReportsPage from "./pages/ReportsPage";
@@ -15,6 +16,7 @@ const nav = [
 export default function App() {
   return (
     <ToastProvider>
+      <ChatProvider>
       <div className="flex h-screen bg-slate-100 text-slate-900">
         <aside className="flex w-56 flex-col border-r border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-4">
@@ -53,6 +55,7 @@ export default function App() {
           </Routes>
         </main>
       </div>
+      </ChatProvider>
     </ToastProvider>
   );
 }
