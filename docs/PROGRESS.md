@@ -45,7 +45,7 @@
 | 9.2 | Frontend Docker image + nginx proxy | todo |
 | 9.3 | Production overrides + env examples | todo |
 | 10.1 | E2E smoke test with fixtures | done |
-| 10.2 | README + module documentation | todo |
+| 10.2 | README + module documentation | done |
 
 ## Session log
 
