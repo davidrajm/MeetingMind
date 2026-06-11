@@ -34,8 +34,8 @@
 | 6.1 | Folders API (CRUD, status, document delete) | done |
 | 6.2 | Upload API + processing pipeline trigger | done |
 | 6.3 | Query API + health endpoint | done |
-| 7.1 | Findings report builder service | todo |
-| 7.2 | Report API + Markdown/PDF export | todo |
+| 7.1 | Findings report builder service | done |
+| 7.2 | Report API + Markdown/PDF export | done |
 | 8.1 | Frontend app shell (Vite + React + Tailwind) | done |
 | 8.2 | Folder Manager view | done |
 | 8.3 | Chat view + citation panel | done |
