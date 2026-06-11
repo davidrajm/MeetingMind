@@ -37,7 +37,7 @@
 | 7.1 | Findings report builder service | todo |
 | 7.2 | Report API + Markdown/PDF export | todo |
 | 8.1 | Frontend app shell (Vite + React + Tailwind) | done |
-| 8.2 | Folder Manager view | todo |
+| 8.2 | Folder Manager view | done |
 | 8.3 | Chat view + citation panel | done |
 | 8.4 | Findings report view | todo |
 | 8.5 | Settings panel | todo |
