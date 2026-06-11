@@ -39,7 +39,7 @@
 | 8.1 | Frontend app shell (Vite + React + Tailwind) | done |
 | 8.2 | Folder Manager view | done |
 | 8.3 | Chat view + citation panel | done |
-| 8.4 | Findings report view | todo |
+| 8.4 | Findings report view | done |
 | 8.5 | Settings panel | done |
 | 9.1 | Backend & worker Docker images + compose | todo |
 | 9.2 | Frontend Docker image + nginx proxy | todo |
