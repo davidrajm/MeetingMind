@@ -11,7 +11,7 @@ import json
 import os
 from typing import Dict, List, Optional
 
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
@@ -60,7 +60,16 @@ def _load_secrets() -> tuple[Dict[str, str], bytes]:
     salt = base64.b64decode(raw["salt"])
     if raw["data"] is None:
         return {}, salt
-    plaintext = _fernet(salt).decrypt(raw["data"].encode())
+    try:
+        plaintext = _fernet(salt).decrypt(raw["data"].encode())
+    except InvalidToken:
+        # MEETINGMIND_SECRET_KEY changed since the store was written. PRD
+        # recovery path: treat the store as lost; user re-enters credentials.
+        log_event(log, "secrets_unreadable_wrong_master_key",
+                  detail="Existing .secrets.enc cannot be decrypted with the "
+                         "current MEETINGMIND_SECRET_KEY; re-enter credentials "
+                         "in Settings to rebuild it.", level=30)
+        return {}, salt
     return json.loads(plaintext), salt
 
 

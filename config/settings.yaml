@@ -1,46 +1,97 @@
 schema_version: 1
-
 log_level: INFO
-
 chunking:
   chunk_size_tokens: 512
   chunk_overlap_tokens: 64
   heading_boundary: true
-
 retrieval:
   stage1_candidates: 20
   top_k: 5
-  similarity_threshold: 0.0   # cosine distance cutoff disabled by default
+  similarity_threshold: 0.0
   use_reranker: true
-
 llm:
-  provider: none              # none | anthropic | openai | azure-openai | ollama | custom
+  provider: none
   model: claude-sonnet-4-6
-  base_url: ""
+  base_url: ''
   max_tokens: 2048
   temperature: 0.2
-
 embedding:
-  provider: sentence-transformers   # sentence-transformers | openai | cohere | custom
+  provider: sentence-transformers
   model: sentence-transformers/all-MiniLM-L6-v2
-  base_url: ""
-
+  base_url: ''
 reranker:
-  provider: local             # local | cohere | custom | none
+  provider: local
   model: cross-encoder/ms-marco-MiniLM-L-6-v2
-
 ocr:
-  provider: none              # none | azure-cognitive | google-vision | custom
-  endpoint: ""
-
+  provider: none
+  endpoint: ''
 themes:
   min_keyword_hits: 2
   taxonomy:
-    sustainability: [sustainability, sustainable, carbon, "green campus", energy, environment, SDG, recycling, "climate"]
-    accreditation: [accreditation, NAAC, NBA, ABET, "quality assurance", IQAC, audit, compliance]
-    ranking: [ranking, NIRF, QS, THE, "times higher", rank, "world university"]
-    faculty-development: ["faculty development", FDP, training, workshop, upskilling, mentoring]
-    research: [research, publication, patent, grant, "h-index", scopus, journal, funding]
-    infrastructure: [infrastructure, building, laboratory, equipment, renovation, facilities, maintenance]
-    finance: [budget, finance, expenditure, procurement, funds, audit, sanction]
-    governance: [governance, policy, statute, committee, bylaw, council, regulation]
+    sustainability:
+    - sustainability
+    - sustainable
+    - carbon
+    - green campus
+    - energy
+    - environment
+    - SDG
+    - recycling
+    - climate
+    accreditation:
+    - accreditation
+    - NAAC
+    - NBA
+    - ABET
+    - quality assurance
+    - IQAC
+    - audit
+    - compliance
+    ranking:
+    - ranking
+    - NIRF
+    - QS
+    - THE
+    - times higher
+    - rank
+    - world university
+    faculty-development:
+    - faculty development
+    - FDP
+    - training
+    - workshop
+    - upskilling
+    - mentoring
+    research:
+    - research
+    - publication
+    - patent
+    - grant
+    - h-index
+    - scopus
+    - journal
+    - funding
+    infrastructure:
+    - infrastructure
+    - building
+    - laboratory
+    - equipment
+    - renovation
+    - facilities
+    - maintenance
+    finance:
+    - budget
+    - finance
+    - expenditure
+    - procurement
+    - funds
+    - audit
+    - sanction
+    governance:
+    - governance
+    - policy
+    - statute
+    - committee
+    - bylaw
+    - council
+    - regulation
