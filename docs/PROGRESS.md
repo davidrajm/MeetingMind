@@ -27,8 +27,8 @@
 | 4.2 | Theme detection from taxonomy | done |
 | 4.3 | Sidecar JSON writer + LLM fallback hook | done |
 | 5.1 | Heading-aware chunker | done |
-| 5.2 | Embedding provider abstraction | todo |
-| 5.3 | ChromaDB index service (upsert/delete/rebuild) | todo |
+| 5.2 | Embedding provider abstraction | done |
+| 5.3 | ChromaDB index service (upsert/delete/rebuild) | done |
 | 5.4 | Two-stage retrieval with cross-encoder re-ranking | todo |
 | 5.5 | LLM provider abstraction + answer composer | todo |
 | 6.1 | Folders API (CRUD, status, document delete) | done |
