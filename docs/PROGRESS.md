@@ -31,12 +31,12 @@
 | 5.3 | ChromaDB index service (upsert/delete/rebuild) | todo |
 | 5.4 | Two-stage retrieval with cross-encoder re-ranking | todo |
 | 5.5 | LLM provider abstraction + answer composer | todo |
-| 6.1 | Folders API (CRUD, status, document delete) | todo |
+| 6.1 | Folders API (CRUD, status, document delete) | done |
 | 6.2 | Upload API + processing pipeline trigger | todo |
 | 6.3 | Query API + health endpoint | todo |
 | 7.1 | Findings report builder service | todo |
 | 7.2 | Report API + Markdown/PDF export | todo |
-| 8.1 | Frontend app shell (Vite + React + Tailwind) | todo |
+| 8.1 | Frontend app shell (Vite + React + Tailwind) | done |
 | 8.2 | Folder Manager view | todo |
 | 8.3 | Chat view + citation panel | todo |
 | 8.4 | Findings report view | todo |

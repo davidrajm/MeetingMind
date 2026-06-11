@@ -2,7 +2,7 @@
 id: "8.1"
 epic: epic-08
 title: Frontend app shell (Vite + React + Tailwind)
-status: todo
+status: done
 depends: []
 ---
 
@@ -11,13 +11,13 @@ depends: []
 As a user, I open one SPA with navigation between Folders, Chat, Reports and Settings.
 
 ## Acceptance criteria
-- [ ] Vite + React + Tailwind project under `app/frontend/`; `npm run dev` proxies `/api` → `http://localhost:8000`; `npm run build` emits `dist/`.
-- [ ] Layout: left sidebar nav (Folders / Chat / Reports / Settings) + content area; MeetingMind branding header.
-- [ ] `src/lib/api.js` typed-ish fetch client wrapping all backend endpoints with error normalisation.
-- [ ] Global toast/error surface for API failures.
+- [x] Vite + React + Tailwind project under `app/frontend/`; `npm run dev` proxies `/api` → `http://localhost:8000`; `npm run build` emits `dist/`.
+- [x] Layout: left sidebar nav (Folders / Chat / Reports / Settings) + content area; MeetingMind branding header.
+- [x] `src/lib/api.js` typed-ish fetch client wrapping all backend endpoints with error normalisation.
+- [x] Global toast/error surface for API failures.
 
 ## Tasks
-- [ ] Scaffold Vite project + Tailwind config
-- [ ] Router + layout + nav
-- [ ] API client + toasts
-- [ ] Verify build
+- [x] Scaffold Vite project + Tailwind config
+- [x] Router + layout + nav
+- [x] API client + toasts
+- [x] Verify build
