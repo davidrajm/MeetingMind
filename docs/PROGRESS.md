@@ -22,7 +22,7 @@
 | 2.2 | Settings service & API endpoints | done |
 | 3.1 | MarkItDown conversion + front-matter enrichment | done |
 | 3.2 | Hash registry & batch ingestion CLI | done |
-| 3.3 | File-watcher daemon | todo |
+| 3.3 | File-watcher daemon | done |
 | 4.1 | Heuristic metadata extraction | done |
 | 4.2 | Theme detection from taxonomy | done |
 | 4.3 | Sidecar JSON writer + LLM fallback hook | done |
