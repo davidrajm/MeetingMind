@@ -27,3 +27,4 @@ config/folders.json
 .DS_Store
 .idea/
 .vscode/
+dist-share/

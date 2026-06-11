@@ -6,7 +6,7 @@ chunking:
   heading_boundary: true
 retrieval:
   stage1_candidates: 20
-  top_k: 5
+  top_k: 10
   similarity_threshold: 0.0
   use_reranker: true
 llm:
