@@ -11,7 +11,7 @@ retrieval:
   use_reranker: true
 llm:
   provider: kimchi
-  model: minimax-m2.7
+  model: kimi-k2.6
   base_url: ''
   max_tokens: 8192
   temperature: 0.2

@@ -65,27 +65,46 @@ def update_settings(body: SettingsUpdate) -> dict:
     return {**get_settings_view(), "requires_reindex": requires_reindex}
 
 
+OPENAI_COMPAT_BASE_URLS = {
+    "openai": "https://api.openai.com/v1",
+    "kimi": "https://api.moonshot.ai/v1",
+    "kimchi": "https://llm.kimchi.dev/openai/v1",
+    "ollama": "http://localhost:11434/v1",
+}
+
+
 @router.get("/llm-models")
-def list_llm_models() -> dict:
-    """Model catalog from the configured LLM provider's /models endpoint
-    (OpenAI-compatible providers only)."""
-    from services.llm import OpenAICompatibleProvider, get_llm
-    try:
-        llm = get_llm()
-    except Exception as exc:
-        return {"models": [], "detail": str(exc)}
-    if not isinstance(llm, OpenAICompatibleProvider):
-        return {"models": [], "detail": "Catalog only available for "
-                                        "OpenAI-compatible providers"}
+def list_llm_models(provider: Optional[str] = None,
+                    base_url: Optional[str] = None) -> dict:
+    """Live model catalog for a provider (defaults to the configured one), so
+    the UI can offer a dropdown instead of free-text model names."""
     import httpx
-    headers = {}
+    provider = provider or get_settings().llm.provider
     key = cs.get_secret(cs.LLM_API_KEY)
-    if key:
-        headers["Authorization"] = f"Bearer {key}"
+
+    if provider in ("none", ""):
+        return {"models": [], "detail": "No LLM provider selected"}
+
     try:
-        r = httpx.get(f"{llm.base_url}/models", headers=headers, timeout=20)
+        if provider == "anthropic":
+            if not key:
+                return {"models": [], "detail": "Add the API key first to load the catalog"}
+            r = httpx.get("https://api.anthropic.com/v1/models",
+                          headers={"x-api-key": key,
+                                   "anthropic-version": "2023-06-01"},
+                          timeout=20)
+            r.raise_for_status()
+            return {"models": sorted(m.get("id", "")
+                                     for m in r.json().get("data", []))}
+
+        url = (base_url or OPENAI_COMPAT_BASE_URLS.get(provider, "")).rstrip("/")
+        if not url:
+            return {"models": [], "detail": "Set the Base URL to load the catalog"}
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
+        r = httpx.get(f"{url}/models", headers=headers, timeout=20)
         r.raise_for_status()
-        return {"models": sorted(m.get("id", "") for m in r.json().get("data", []))}
+        return {"models": sorted(m.get("id", "")
+                                 for m in r.json().get("data", []))}
     except Exception as exc:
         return {"models": [], "detail": str(exc)}
 

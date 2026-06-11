@@ -73,6 +73,52 @@ function TestButton({ group }) {
   );
 }
 
+function ModelPicker({ group, cfg, setCfg, catalog }) {
+  const models = catalog?.models || [];
+  const detail = catalog?.detail;
+  const inCatalog = models.includes(cfg.model);
+  const [manual, setManual] = useState(false);
+  const useSelect = models.length > 0 && !manual;
+
+  return (
+    <Field label="Model">
+      {useSelect ? (
+        <select
+          value={cfg.model}
+          onChange={(e) => setCfg({ ...cfg, model: e.target.value })}
+          className={inputCls}
+        >
+          {!inCatalog && cfg.model && (
+            <option value={cfg.model}>{cfg.model} (current — not in catalog!)</option>
+          )}
+          {models.map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+      ) : (
+        <input value={cfg.model}
+               onChange={(e) => setCfg({ ...cfg, model: e.target.value })}
+               className={inputCls} placeholder="model name" />
+      )}
+      <p className="mt-1 flex items-center gap-2 text-xs text-slate-400">
+        {models.length > 0 ? (
+          <>
+            <span className={inCatalog ? "" : "text-red-500"}>
+              {inCatalog
+                ? `✓ ${models.length} models available from this provider`
+                : `⚠ "${cfg.model}" is not offered by this provider`}
+            </span>
+            <button type="button" onClick={() => setManual((v) => !v)}
+                    className="text-indigo-500 hover:underline">
+              {manual ? "choose from catalog" : "type manually"}
+            </button>
+          </>
+        ) : (
+          <span>{detail || "No model catalog available — enter the model name."}</span>
+        )}
+      </p>
+    </Field>
+  );
+}
+
 function ProviderTab({ group, cfg, setCfg, secrets, setSecret, extra, modelCatalog }) {
   return (
     <div className="max-w-lg space-y-4">
@@ -84,22 +130,8 @@ function ProviderTab({ group, cfg, setCfg, secrets, setSecret, extra, modelCatal
         </select>
       </Field>
       {"model" in cfg && (
-        <Field label="Model">
-          <input value={cfg.model} onChange={(e) => setCfg({ ...cfg, model: e.target.value })}
-                 className={inputCls} list={modelCatalog?.length ? `${group}-models` : undefined} />
-          {modelCatalog?.length > 0 && (
-            <>
-              <datalist id={`${group}-models`}>
-                {modelCatalog.map((m) => <option key={m} value={m} />)}
-              </datalist>
-              <p className={`mt-1 text-xs ${modelCatalog.includes(cfg.model) ? "text-slate-400" : "text-red-500"}`}>
-                {modelCatalog.includes(cfg.model)
-                  ? `✓ available on this provider (${modelCatalog.length} models)`
-                  : `⚠ "${cfg.model}" not in this provider's catalog: ${modelCatalog.join(", ")}`}
-              </p>
-            </>
-          )}
-        </Field>
+        <ModelPicker group={group} cfg={cfg} setCfg={setCfg}
+                     catalog={modelCatalog} />
       )}
       {"base_url" in cfg && (
         <Field label="Base URL (optional)">
@@ -170,13 +202,28 @@ export default function SettingsPage() {
   const [pendingSecrets, setPendingSecrets] = useState({});
   const [saving, setSaving] = useState(false);
   const [rebuilding, setRebuilding] = useState(false);
-  const [llmModels, setLlmModels] = useState([]);
+  const [llmCatalog, setLlmCatalog] = useState(null);
 
   useEffect(() => {
     api.getSettings().then(setS).catch((e) => toast(e.message));
-    fetch("/api/settings/llm-models").then((r) => r.json())
-      .then((d) => setLlmModels(d.models || [])).catch(() => {});
   }, [toast]);
+
+  // refetch the model catalog whenever provider/base_url change in the form
+  const llmProvider = s?.llm?.provider;
+  const llmBaseUrl = s?.llm?.base_url;
+  useEffect(() => {
+    if (!llmProvider) return;
+    setLlmCatalog(null);
+    const t = setTimeout(() => {
+      const q = new URLSearchParams({ provider: llmProvider });
+      if (llmBaseUrl) q.set("base_url", llmBaseUrl);
+      fetch(`/api/settings/llm-models?${q}`)
+        .then((r) => r.json())
+        .then(setLlmCatalog)
+        .catch(() => setLlmCatalog({ models: [], detail: "catalog unavailable" }));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [llmProvider, llmBaseUrl]);
 
   if (!s) return <div className="p-8 text-slate-400">Loading…</div>;
 
@@ -232,7 +279,7 @@ export default function SettingsPage() {
 
       {tab === "LLM" && (
         <ProviderTab group="llm" cfg={s.llm} setCfg={(v) => setS({ ...s, llm: v })}
-          secrets={s.secrets} setSecret={setSecret("llm")} modelCatalog={llmModels}
+          secrets={s.secrets} setSecret={setSecret("llm")} modelCatalog={llmCatalog}
           extra={
             <div className="grid grid-cols-2 gap-4">
               <Field label="Max tokens">
