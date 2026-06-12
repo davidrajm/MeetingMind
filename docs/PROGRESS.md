@@ -52,6 +52,7 @@
 | Date | Note |
 |------|------|
 | 2026-06-11 | Plan created (epics 1–10, stories above). Implementation started. |
+| 2026-06-12 | ALL 29 STORIES DONE. Docker stack verified e2e (smoke green in containers, PDF export OK, no secrets in images). Kimchi LLM provider live (llm.kimchi.dev, minimax-m2.7); chat streams pipeline activity; chat persists across tabs; per-provider model dropdown. Share bundle: dist-share/meetingmind-20260612.tar (3.2 GB). |
 | 2026-06-11 | Stories 1.1–8.5, 10.1, 10.2 done. Smoke test green (warm query 0.1s, multi-doc citations verified). Registry re-keyed `folder:hash` (per-folder dedupe fix). Docker images building; 9.1–9.3 verification = `docker compose up -d`, run `python scripts/smoke_test.py`, check :3000. Dev servers: uvicorn :8000, vite :5173. |
 
 ## Environment notes
