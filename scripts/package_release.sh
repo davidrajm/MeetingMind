@@ -9,6 +9,9 @@ OUT="dist-share"
 PKG="$OUT/meetingmind-$STAMP"
 mkdir -p "$PKG"
 
+echo "→ rebuilding all images so the bundle matches the working tree…"
+docker compose build backend worker frontend
+
 echo "→ saving images (this is several GB, be patient)…"
 # stream through gzip — avoids needing 2x the space on a tight disk
 docker save meetingmind-backend meetingmind-frontend meetingmind-worker \
