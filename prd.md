@@ -572,4 +572,4 @@ Each sprint is one week. Scope is designed for a single developer working part-t
 
 ---
 
-*MeetingMind RAG — PRD v2.0 · Directorate of Ranking & Accreditation · Confidential / Internal Use Only*
+*MeetingMind RAG — PRD v2.0 · Open-sourced as part of the [MeetingMind project](https://github.com/davidrajm/MeetingMind)*
