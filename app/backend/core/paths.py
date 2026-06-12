@@ -3,7 +3,11 @@ code runs locally (./data-local) and in Docker (/data) by setting MEETINGMIND_DA
 import os
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+# locally this file lives at <repo>/app/backend/core/paths.py (parents[3] =
+# repo root); in the Docker image it's /app/core/paths.py, where that ancestor
+# doesn't exist — fall back to the filesystem root (env vars supply all paths).
+_here = Path(__file__).resolve()
+REPO_ROOT = _here.parents[3] if len(_here.parents) > 3 else Path("/")
 
 DATA_DIR = Path(os.environ.get("MEETINGMIND_DATA_DIR", REPO_ROOT / "data-local"))
 CONFIG_DIR = Path(os.environ.get("MEETINGMIND_CONFIG_DIR", REPO_ROOT / "config"))

@@ -10,8 +10,9 @@ PKG="$OUT/meetingmind-$STAMP"
 mkdir -p "$PKG"
 
 echo "→ saving images (this is several GB, be patient)…"
+# stream through gzip — avoids needing 2x the space on a tight disk
 docker save meetingmind-backend meetingmind-frontend meetingmind-worker \
-    chromadb/chroma -o "$PKG/meetingmind-images.tar"
+    chromadb/chroma | gzip > "$PKG/meetingmind-images.tar.gz"
 
 echo "→ bundling compose + docs…"
 cp docker-compose.yml docker-compose.prod.yml .env.example "$PKG/"
@@ -21,7 +22,7 @@ cat > "$PKG/README-FIRST.md" <<'EOF'
 Requirements: Docker Desktop (or Docker Engine + Compose v2).
 
 ```bash
-docker load -i meetingmind-images.tar      # one-time import (~few minutes)
+docker load -i meetingmind-images.tar.gz   # one-time import (~few minutes)
 cp .env.example .env                       # then EDIT .env:
 #   set MEETINGMIND_SECRET_KEY to any long random string — and back it up
 docker compose up -d
@@ -37,9 +38,11 @@ Notes
 - All data stays in local Docker volumes on your machine.
 EOF
 
-# dev override would bind-mount source that the friend doesn't have
-echo "→ compressing…"
-tar czf "$OUT/meetingmind-$STAMP.tar.gz" -C "$OUT" "meetingmind-$STAMP"
+# dev override is intentionally excluded — it bind-mounts source the friend
+# doesn't have. Outer tar is uncompressed: the payload is already gzipped.
+echo "→ bundling into a single file…"
+tar cf "$OUT/meetingmind-$STAMP.tar" -C "$OUT" "meetingmind-$STAMP"
 rm -rf "$PKG"
-ls -lh "$OUT/meetingmind-$STAMP.tar.gz"
-echo "✓ share this file: $OUT/meetingmind-$STAMP.tar.gz"
+ls -lh "$OUT/meetingmind-$STAMP.tar"
+echo "✓ share this file: $OUT/meetingmind-$STAMP.tar"
+echo "  (friend: tar xf meetingmind-$STAMP.tar && cd meetingmind-$STAMP && cat README-FIRST.md)"

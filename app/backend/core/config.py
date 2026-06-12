@@ -53,9 +53,32 @@ class OCRConfig(BaseModel):
     endpoint: str = ""
 
 
+# Source of truth for the seed taxonomy (PRD §7): used whenever settings.yaml
+# must be created from scratch (fresh Docker config volume, missing file).
+DEFAULT_TAXONOMY: Dict[str, List[str]] = {
+    "sustainability": ["sustainability", "sustainable", "carbon", "green campus",
+                       "energy", "environment", "SDG", "recycling", "climate"],
+    "accreditation": ["accreditation", "NAAC", "NBA", "ABET", "quality assurance",
+                      "IQAC", "audit", "compliance"],
+    "ranking": ["ranking", "NIRF", "QS", "THE", "times higher", "rank",
+                "world university"],
+    "faculty-development": ["faculty development", "FDP", "training", "workshop",
+                            "upskilling", "mentoring"],
+    "research": ["research", "publication", "patent", "grant", "h-index",
+                 "scopus", "journal", "funding"],
+    "infrastructure": ["infrastructure", "building", "laboratory", "equipment",
+                       "renovation", "facilities", "maintenance"],
+    "finance": ["budget", "finance", "expenditure", "procurement", "funds",
+                "audit", "sanction"],
+    "governance": ["governance", "policy", "statute", "committee", "bylaw",
+                   "council", "regulation"],
+}
+
+
 class ThemesConfig(BaseModel):
     min_keyword_hits: int = 2
-    taxonomy: Dict[str, List[str]] = Field(default_factory=dict)
+    taxonomy: Dict[str, List[str]] = Field(
+        default_factory=lambda: {k: list(v) for k, v in DEFAULT_TAXONOMY.items()})
 
 
 class Settings(BaseModel):

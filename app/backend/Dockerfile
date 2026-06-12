@@ -13,7 +13,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN useradd -m appuser && mkdir -p /data && chown -R appuser:appuser /data /app
+# Pre-create every volume mount point with appuser ownership — empty named
+# volumes inherit ownership from the image directory on first mount.
+RUN useradd -m appuser \
+    && mkdir -p /data/raw-data /data/processed /data/config /data/logs /data/.cache \
+    && chown -R appuser:appuser /data /app
 USER appuser
 
 ENV MEETINGMIND_DATA_DIR=/data \

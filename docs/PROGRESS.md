@@ -41,9 +41,9 @@
 | 8.3 | Chat view + citation panel | done |
 | 8.4 | Findings report view | done |
 | 8.5 | Settings panel | done |
-| 9.1 | Backend & worker Docker images + compose | todo |
-| 9.2 | Frontend Docker image + nginx proxy | todo |
-| 9.3 | Production overrides + env examples | todo |
+| 9.1 | Backend & worker Docker images + compose | done |
+| 9.2 | Frontend Docker image + nginx proxy | done |
+| 9.3 | Production overrides + env examples | done |
 | 10.1 | E2E smoke test with fixtures | done |
 | 10.2 | README + module documentation | done |
 
